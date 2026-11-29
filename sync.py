@@ -264,7 +264,7 @@ def format_table(counts: dict) -> str:
 
     separator_row = "|-" + "-|-".join(
         "-" * width for width in widths
-    ) + "-|"
+    ) + ":|"
 
     data_row = "| " + " | ".join(
         value.rjust(width) for value, width in zip(values, widths)
