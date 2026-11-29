@@ -3,10 +3,8 @@ import sys
 import requests
 import json
 
-"""
-Originally taken from https://www.mediawiki.org/wiki/API%253AEdit/Sample_code_1
-Modified for this purpose of syncing JSON data from an API to a wiki page.
-"""
+from datetime import datetime, timezone
+from collections import defaultdict
 
 def get_or_error(name: str) -> str:
     value = os.environ.get(name)
@@ -25,24 +23,57 @@ WIKI_USERNAME = get_or_error("WIKI_USERNAME")
 WIKI_BOT_PASSWORD = get_or_error("WIKI_BOT_PASSWORD")
 
 WIKI_PAGE = "Template:RailInfo/data"
+README_FILE = "README.md"
 
-def fetch_json(session: requests.Session) -> str:
+STATUSES = {
+    "Running": "Running",
+    "Possible delays": "Possible Delays",
+    "Partially suspended": "Partially Suspended",
+    "Suspended": "Suspended",
+    "No scheduled service": "No Scheduled Service"
+}
+STATUS_ORDER = list(STATUSES.keys())
+
+LINE_TYPES = {
+    "public": "Train Lines",
+    "metro": "Metro Lines",
+    "tram": "Tram Lines",
+    "bus": "Bus Lines",
+    "private": "Private Lines"
+}
+LINE_ORDER = list(LINE_TYPES.keys())
+
+README_INTRO = """# Railinfo Data Sync
+
+This repository contains a GitHub Action used to update JSON data on the [Mr. Julsens server Wiki](https://julsenmcserver.miraheze.org/wiki/Main_Page).
+
+It does so by fetching the data from the [Railinfo Site's API](https://railinfo.juliandev02.me/api_docs), namely the Lines API Endpoint, and uploads it to the [`Template:RailInfo/data`](https://julsenmcserver.miraheze.org/wiki/Template:RailInfo/data) page on the wiki using a Bot Account.
+
+## Why?
+
+The Wiki provides a Module to display Lines from the Railinfo site, using the API's JSON.  
+This requires an external web request to be performed. Unfortunately did Miraheze, the Wiki host, remove the extension allowing such external connections, due to security concerns.
+
+This aproach acts as a workaround, allowing the Modrule to use up-to-date data without the need of manually updating it ourself.
+"""
+
+def fetch_json(session: requests.Session) -> tuple[str, list]:
     result = session.get(API_URL)
     result.raise_for_status()
 
     if not result.content:
         raise RuntimeError("Unable to fetch RailInfo JSON!")
-    
-    print(f"Received HTTP Status: {result.status_code}")
-    print(f"Received Content-Type: {result.headers.get("Content-Type", "")}")
 
     try:
         # Validate that we got valid JSON
-        result.json()
+        data = result.json()
     except ValueError as err:
         raise RuntimeError(f"Received Non-JSON value! Received content Type: {result.headers.get("Content-Type", "")}") from err
 
-    return result.text
+    if not isinstance(data, list):
+        raise RuntimeError("Expected JSON Array, but got something else!")
+
+    return result.text, data
 
 def fetch_page_content(session: requests.Session) -> str:
     result = session.get(
@@ -62,8 +93,6 @@ def fetch_page_content(session: requests.Session) -> str:
     try:
         data = result.json()
 
-        print("Parsed Wiki Page JSON")
-
         pages = data["query"]["pages"]
         page = pages[0]
 
@@ -75,6 +104,9 @@ def fetch_page_content(session: requests.Session) -> str:
         raise RuntimeError(f"Unable to fetch current content of {WIKI_PAGE}. HTTP {result.status_code}: {result.text[:500]!r}") from err
 
 def json_equal(first: str, second: str) -> bool:
+    if not second.strip():
+        return False
+    
     try:
         return json.loads(first) == json.loads(second)
     except ValueError as err:
@@ -166,22 +198,144 @@ def update_page(session: requests.Session, csrf_token: str, content: str) -> Non
     new_revision = edit["edit"].get("newrevid")
 
     print(f"Updated {WIKI_PAGE} ({new_revision})")
+
+def sync_wiki(session: requests.Session, content: str):
+    print("\n--- Wiki Sync ---")
+
+    old_content = fetch_page_content(session)
+    if json_equal(content, old_content):
+        print(f"{WIKI_PAGE} is up-to-date. Skipping page edit.")
+        return
+
+    print("Updating Wiki...")
+    csrf_token = fetch_csrf_token(session)
+
+    update_page(session, csrf_token, content)
+
+def calculate_statistics(data: list) -> dict:
+    statistics = {
+        line_type: defaultdict(int) for line_type in LINE_ORDER
+    }
+
+    for index, line in enumerate(data):
+        if not isinstance(line, dict):
+            raise RuntimeError(f"Invalid Line Object at index {index}!")
+
+        line_type = line.get("type")
+        status = line.get("status")
+
+        if line_type not in LINE_TYPES:
+            print(f"Unknown Line Type {line_type!r} found at index {index}!")
+            continue
+        
+        if status not in STATUSES:
+            print(f"Unknown Status {status!r} found at index {index}!")
+            continue
+        
+        statistics[line_type][status] += 1
+
+    return statistics
+
+def format_table(counts: dict) -> str:
+    headers = [
+        "Total",
+        "Running",
+        "Possible Delays",
+        "Partially Suspended",
+        "Suspended",
+        "No Scheduled Service"
+    ]
+
+    values = [
+        sum(counts.values())
+    ] + [
+        counts[status] for status in STATUS_ORDER
+    ]
+
+    values = [str(value) for value in values]
+
+    widths = [
+        max(len(header), len(value)) for header, value in zip(headers, values)
+    ]
+
+    header_row = "| " + " | ".join(
+        header.ljust(width) for header, width in zip(headers, widths)
+    ) + " |"
+
+    separator_row = "|-" + "-|-".join(
+        "-" * width for width in widths
+    ) + "-|"
+
+    data_row = "| " + " | ".join(
+        value.rjust(width) for value, width in zip(values, widths)
+    ) + " |"
+
+    return "\n".join([
+        header_row,
+        separator_row,
+        data_row
+    ])
+
+def generate_readme(statistics: dict) -> str:
+    last_updated = datetime.now(timezone.utc).strftime(
+        "%d. %B %Y"
+    ).lstrip("0")
     
+    sections = [
+        README_INTRO,
+        "## Statistics\n",
+        f"Here are some statistics fetched from the last Workflow run: `{last_updated}`\n"
+    ]
+
+    overall = defaultdict(int)
+
+    for line_type in LINE_ORDER:
+        for status, count in statistics[line_type].items():
+            overall[status] += count
+
+    sections.append("### All Lines\n")
+    sections.append(format_table(overall))
+    sections.append("")
+
+    for line_type in LINE_ORDER:
+        sections.append(f"### {LINE_TYPES[line_type]}\n")
+        sections.append(format_table(statistics[line_type]))
+        sections.append("")
+
+    return "\n".join(sections).rstrip() + "\n"
+
+def update_readme(content: str) -> None:
+    with open(README_FILE, "w", encoding = "utf-8", newline = "\n") as file:
+        file.write(content)
+
+    print("Successfully updated README.md file!")
+
 def main() -> None:
     session = requests.Session()
     session.headers.update({"User-Agent": USER_AGENT})
 
-    content = fetch_json(session)
+    print("--- Fetching Railinfo Data ---")
 
-    old_content = fetch_page_content(session)
+    content, data = fetch_json(session)
 
-    if json_equal(content, old_content):
-        print(f"{WIKI_PAGE} is up-to-date. Skipping page edit.")
-        return
-    
-    csrf_token = fetch_csrf_token(session)
+    sync_wiki(session, content)
 
-    update_page(session, csrf_token, content)
+    print("--- Calculating Statistics ---")
+
+    statistics = calculate_statistics(data)
+
+    for line_type in LINE_ORDER:
+        total = sum(statistics[line_type].values())
+
+        print(f"{LINE_TYPES[line_type]}: {total}")
+
+        for status in STATUS_ORDER:
+            print(f"  {STATUSES[status]}: {statistics[line_type][status]}")
+
+    print("--- Updating README.md ---")
+
+    readme_content = generate_readme(statistics)
+    update_readme(readme_content)
 
 if __name__ == "__main__":
     try:
