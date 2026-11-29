@@ -262,7 +262,7 @@ def format_table(counts: dict) -> str:
         header.ljust(width) for header, width in zip(headers, widths)
     ) + " |"
 
-    separator_row = "|-" + "-|-".join(
+    separator_row = "|-" + ":|-".join(
         "-" * width for width in widths
     ) + ":|"
 
@@ -278,7 +278,7 @@ def format_table(counts: dict) -> str:
 
 def generate_readme(statistics: dict) -> str:
     last_updated = datetime.now(timezone.utc).strftime(
-        "%d. %B %Y"
+        "%d. %B %Y %H:%M:%S"
     ).lstrip("0")
     
     sections = [
