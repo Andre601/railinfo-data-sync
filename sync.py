@@ -284,7 +284,7 @@ def generate_readme(statistics: dict) -> str:
     sections = [
         README_INTRO,
         "## Statistics\n",
-        f"Here are some statistics fetched from the last Workflow run: `{last_updated}`\n"
+        f"Here are some statistics fetched from the last Workflow run: `{last_updated} UTC`\n"
     ]
 
     overall = defaultdict(int)
