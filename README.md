@@ -13,19 +13,19 @@ This aproach acts as a workaround, allowing the Modrule to use up-to-date data w
 
 ## Statistics
 
-Here are some statistics fetched from the last Workflow run: `29. November 2026 16:43:17`
+Here are some statistics fetched from the last Workflow run: `6. December 2026 04:58:15 UTC`
 
 ### All Lines
 
 | Total | Running | Possible Delays | Partially Suspended | Suspended | No Scheduled Service |
 |------:|--------:|----------------:|--------------------:|----------:|---------------------:|
-|   177 |     120 |               3 |                   6 |        14 |                   34 |
+|   178 |     121 |               3 |                   6 |        14 |                   34 |
 
 ### Train Lines
 
 | Total | Running | Possible Delays | Partially Suspended | Suspended | No Scheduled Service |
 |------:|--------:|----------------:|--------------------:|----------:|---------------------:|
-|   136 |     100 |               3 |                   3 |        10 |                   20 |
+|   137 |     101 |               3 |                   3 |        10 |                   20 |
 
 ### Metro Lines
 
