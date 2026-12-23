@@ -277,7 +277,7 @@ def format_table(counts: dict) -> str:
     ])
 
 def generate_graph(counts: dict) -> str:
-    values = str([counts[status]) for status in STATUS_ORDER]
+    values = [str(counts[status]) for status in STATUS_ORDER]
 
     return ", ".join(values)
 
