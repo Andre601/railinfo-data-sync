@@ -21,6 +21,15 @@ Here are some statistics fetched from the last Workflow run: `20. December 2026 
 |------:|--------:|----------------:|--------------------:|----------:|---------------------:|
 |   179 |     122 |               3 |                   6 |        14 |                   34 |
 
+```marmaid
+pie title All Lines
+    "Running": 122
+    "Possible Delays": 3
+    "Partially Suspended": 6
+    "Suspended": 14
+    "No Scheduled Service": 34
+```
+
 ### Train Lines
 
 | Total | Running | Possible Delays | Partially Suspended | Suspended | No Scheduled Service |
