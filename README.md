@@ -13,19 +13,19 @@ This aproach acts as a workaround, allowing the Modrule to use up-to-date data w
 
 ## Statistics
 
-Here are some statistics fetched from the last Workflow run: `20. December 2026 02:57:00 UTC`
+Here are some statistics fetched from the last Workflow run: `23. December 2026 01:07:53 UTC`
 
 ### All Lines
 
 | Total | Running | Possible Delays | Partially Suspended | Suspended | No Scheduled Service |
 |------:|--------:|----------------:|--------------------:|----------:|---------------------:|
-|   179 |     122 |               3 |                   6 |        14 |                   34 |
+|   180 |     122 |               3 |                   6 |        14 |                   35 |
 
 ### Train Lines
 
 | Total | Running | Possible Delays | Partially Suspended | Suspended | No Scheduled Service |
 |------:|--------:|----------------:|--------------------:|----------:|---------------------:|
-|   138 |     102 |               3 |                   3 |        10 |                   20 |
+|   139 |     102 |               3 |                   3 |        10 |                   21 |
 
 ### Metro Lines
 
@@ -45,23 +45,22 @@ Here are some statistics fetched from the last Workflow run: `20. December 2026 
 |------:|--------:|----------------:|--------------------:|----------:|---------------------:|
 |     9 |       9 |               0 |                   0 |         0 |                    0 |
 
-```mermaid
----
-config:
-  xyChart:
-    showDataLabel: true
-    showDataLabelOutsideBar: true
----
-xychart
-    title "Lines"
-    x-axis ["Running", "Possible Delays", "Partially Suspended", "Suspended", "No Scheduled Service"]
-    y-axis "Number of Lines"
-    bar "Trains" [102, 3, 3, 0, 20]
-    bar "Metro" [3, 0, 3, 0, 10]
-```
-
 ### Private Lines
 
 | Total | Running | Possible Delays | Partially Suspended | Suspended | No Scheduled Service |
 |------:|--------:|----------------:|--------------------:|----------:|---------------------:|
 |     2 |       0 |               0 |                   0 |         0 |                    2 |
+
+### Chart
+
+```mermaid
+xychart
+    title "Lines"
+    x-axis ["Running", "Possible Delays", "Partially Suspended", "Suspended", "No Scheduled Service"]
+    y-axis "Number of Lines"
+bar "Train Lines" [102, 3, 3, 10, 21]
+bar "Metro Lines" [3, 0, 3, 0, 10]
+bar "Tram Lines" [8, 0, 0, 4, 2]
+bar "Bus Lines" [9, 0, 0, 0, 0]
+bar "Private Lines" [0, 0, 0, 0, 2]
+```
