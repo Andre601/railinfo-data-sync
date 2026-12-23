@@ -318,7 +318,7 @@ def generate_readme(statistics: dict) -> str:
     ])
 
     for line_type in LINE_ORDER:
-        sections.append(f'bar "{LINE_TYPES[line_type]}" [{generate_graph(statistics[line_type]}]')
+        sections.append(f'bar "{LINE_TYPES[line_type]}" [{generate_graph(statistics[line_type])}]')
 
     sections.append("```")
 
