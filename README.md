@@ -23,10 +23,10 @@ Here are some statistics fetched from the last Workflow run: `20. December 2026 
 
 ```mermaid
 xychart
-    title: "All Lines"
-    x-axis: ["Running", "Possible Delays", "Partially Suspended", "Suspended", "No Scheduled Service"]
-    y-axis: "Number of Lines" 0 --> 179
-    bar: [122, 3, 6, 14, 34]
+    title "All Lines"
+    x-axis ["Running", "Possible Delays", "Partially Suspended", "Suspended", "No Scheduled Service"]
+    y-axis "Number of Lines" 0 --> 179
+    bar [122, 3, 6, 14, 34]
 ```
 
 ### Train Lines
