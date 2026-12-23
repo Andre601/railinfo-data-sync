@@ -276,6 +276,11 @@ def format_table(counts: dict) -> str:
         data_row
     ])
 
+def generate_graph(counts: dict) -> str:
+    values = [counts[status] for status in STATUS_ORDER]
+
+    return ", ".join(values)
+
 def generate_readme(statistics: dict) -> str:
     last_updated = datetime.now(timezone.utc).strftime(
         "%d. %B %Y %H:%M:%S"
@@ -301,6 +306,21 @@ def generate_readme(statistics: dict) -> str:
         sections.append(f"### {LINE_TYPES[line_type]}\n")
         sections.append(format_table(statistics[line_type]))
         sections.append("")
+
+    sections.extend([
+        "### Chart",
+        "",
+        "```mermaid",
+        "xychart",
+        '    title "Lines"',
+        '    x-axis ["Running", "Possible Delays", "Partially Suspended", "Suspended", "No Scheduled Service"]',
+        '    y-axis "Number of Lines"',
+    ])
+
+    for line_type in LINE_ORDER:
+        sections.append(f'bar "{LINE_TYPES[line_type]}" [{generate_graph(statistics[line_type]}]')
+
+    sections.append("```")
 
     return "\n".join(sections).rstrip() + "\n"
 
