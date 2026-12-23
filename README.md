@@ -55,7 +55,7 @@ config:
 xychart
     title "Lines"
     x-axis ["Running", "Possible Delays", "Partially Suspended", "Suspended", "No Scheduled Service"]
-    y-axis "Number of Lines" 0 --> 179
+    y-axis "Number of Lines"
     bar "Trains" [102, 3, 3, 0, 20]
     bar "Metro" [3, 0, 3, 0, 10]
 ```
