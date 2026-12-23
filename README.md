@@ -21,14 +21,6 @@ Here are some statistics fetched from the last Workflow run: `20. December 2026 
 |------:|--------:|----------------:|--------------------:|----------:|---------------------:|
 |   179 |     122 |               3 |                   6 |        14 |                   34 |
 
-```mermaid
-xychart
-    title "All Lines"
-    x-axis ["Running", "Possible Delays", "Partially Suspended", "Suspended", "No Scheduled Service"]
-    y-axis "Number of Lines" 0 --> 179
-    bar [122, 3, 6, 14, 34]
-```
-
 ### Train Lines
 
 | Total | Running | Possible Delays | Partially Suspended | Suspended | No Scheduled Service |
@@ -52,6 +44,21 @@ xychart
 | Total | Running | Possible Delays | Partially Suspended | Suspended | No Scheduled Service |
 |------:|--------:|----------------:|--------------------:|----------:|---------------------:|
 |     9 |       9 |               0 |                   0 |         0 |                    0 |
+
+```mermaid
+---
+config:
+  xyChart:
+    showDataLabel: true
+    showDataLabelOutsideBar: true
+---
+xychart
+    title "Lines"
+    x-axis ["Running", "Possible Delays", "Partially Suspended", "Suspended", "No Scheduled Service"]
+    y-axis "Number of Lines" 0 --> 179
+    bar [102, 3, 3, 0, 20]
+    bar [3, 0, 3, 0, 10]
+```
 
 ### Private Lines
 
