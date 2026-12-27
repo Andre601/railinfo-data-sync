@@ -13,19 +13,19 @@ This aproach acts as a workaround, allowing the Modrule to use up-to-date data w
 
 ## Statistics
 
-Here are some statistics fetched from the last Workflow run: `23. December 2026 01:07:53 UTC`
+Here are some statistics fetched from the last Workflow run: `27. December 2026 03:36:00 UTC`
 
 ### All Lines
 
 | Total | Running | Possible Delays | Partially Suspended | Suspended | No Scheduled Service |
 |------:|--------:|----------------:|--------------------:|----------:|---------------------:|
-|   180 |     122 |               3 |                   6 |        14 |                   35 |
+|   181 |     120 |               2 |                   6 |        18 |                   35 |
 
 ### Train Lines
 
 | Total | Running | Possible Delays | Partially Suspended | Suspended | No Scheduled Service |
 |------:|--------:|----------------:|--------------------:|----------:|---------------------:|
-|   139 |     102 |               3 |                   3 |        10 |                   21 |
+|   140 |     100 |               2 |                   3 |        14 |                   21 |
 
 ### Metro Lines
 
@@ -58,7 +58,7 @@ xychart
     title "Lines"
     x-axis ["Running", "Possible Delays", "Partially Suspended", "Suspended", "No Scheduled Service"]
     y-axis "Number of Lines"
-bar "Train Lines" [102, 3, 3, 10, 21]
+bar "Train Lines" [100, 2, 3, 14, 21]
 bar "Metro Lines" [3, 0, 3, 0, 10]
 bar "Tram Lines" [8, 0, 0, 4, 2]
 bar "Bus Lines" [9, 0, 0, 0, 0]
